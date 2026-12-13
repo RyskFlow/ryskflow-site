@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RyskFlow AMLR | Credit Risk</title>
+<meta name="description" content="Credit assessment and client due diligence in one place. You decide faster, and every decision is substantiated and recorded.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Inter;src:url(/assets/fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Inter Tight";src:url(/assets/fonts/inter-tight.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"JetBrains Mono";src:url(/assets/fonts/jetbrains-mono.woff2) format("woff2");font-weight:100 800;font-display:swap}
+</style>
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#1D1D1F}a:hover{color:#000000}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes ask{0%,100%{box-shadow:0 0 0 0 rgba(232,162,59,0)}50%{box-shadow:0 0 0 5px rgba(232,162,59,.18)}}
+.r1{animation:rise .5s ease both .4s}.r2{animation:rise .5s ease both 1s}.r3{animation:rise .5s ease both 1.6s}.r4{animation:rise .5s ease both 2.2s}.r5{animation:rise .5s ease both 2.8s}
+.ask{animation:rise .4s ease both, ask 2.4s ease-in-out .4s infinite}
+.pick{transition:background .2s ease,color .2s ease,border-color .2s ease}
+</style>
+<link rel="stylesheet" href="/assets/rf.css">
+<style>
+
+
+.h{--ink:#1D1D1F;--mute:#6E6E73;--line:#E3E3E5;--night:#0F1B2D;--night2:#1B2A40;--sand:#F2ECE3;--sand2:#E7DED1;--red:#D7262E;--org:#FF6B1A;--ok:#1F8A55}
+.h *{box-sizing:border-box;min-width:0}
+.h{font-family:Inter,system-ui,sans-serif;color:var(--ink)}
+.h a{color:inherit;text-decoration:none}
+.h a.rf-btn,.h .rf-mega .foot a,.h .rf-ann a{color:#fff}
+.h .rf-ft a{color:#8C9AB0}.h .rf-ft a:hover{color:#fff}
+.w{max-width:1240px;margin:0 auto;padding-left:max(5vw,20px);padding-right:max(5vw,20px)}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 26px;border-radius:999px;font-weight:500;font-size:16px;white-space:nowrap;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn.p{background:var(--night);color:#fff}
+.btn.p i{display:inline-block;transition:transform .2s;font-style:normal}
+.btn.p:hover i{transform:translateX(4px)}
+.btn.s{box-shadow:inset 0 0 0 1px var(--ink)}
+/* nav */
+/* hero */
+.hero{position:relative;overflow:hidden}
+.hero .w{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding-block:88px 96px;position:relative}
+.hero .deco{position:absolute;inset:0;pointer-events:none}
+.k{display:inline-flex;gap:10px;align-items:center;font-size:14px;color:var(--mute);margin:0 0 22px;padding:6px 14px 6px 8px;border:1px solid var(--line);border-radius:999px;background:#fff}
+.k b{background:var(--red);color:#fff;font-weight:500;font-size:12px;padding:3px 9px;border-radius:999px}
+.h h1{font-size:clamp(44px,5.6vw,80px);line-height:1.02;letter-spacing:-.035em;font-weight:500;margin:0}
+.h h1 span{color:var(--mute)}
+.lead{font-size:19px;line-height:1.55;color:var(--mute);margin:26px 0 34px;max-width:30em}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.proof{margin:40px 0 0;font-size:15px;color:var(--mute);display:flex;gap:12px;align-items:center}
+.proof b{width:8px;height:8px;border-radius:50%;background:var(--ok);flex:none;box-shadow:0 0 0 0 rgba(31,138,85,.5);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(31,138,85,0)}100%{box-shadow:0 0 0 0 rgba(31,138,85,0)}}
+/* live panel */
+.panel{background:var(--night);border-radius:26px;padding:12px;box-shadow:0 40px 80px -40px rgba(15,27,45,.55)}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:6px 6px 12px}
+.tab{background:none;border:0;cursor:pointer;text-align:left;padding:4px 6px;color:#8C9AB0;font:500 13px Inter,sans-serif}
+.tab .pb{display:block;height:3px;border-radius:2px;background:#2C3B53;margin-bottom:10px;overflow:hidden}
+.tab .pb i{display:block;height:100%;width:0;background:#fff}
+.tab.past .pb i{width:100%}
+.tab.on{color:#fff}
+.tab.on .pb i{animation:fill var(--d) linear forwards}
+@keyframes fill{to{width:100%}}
+.tab .sh{display:none}
+.tab small{display:block;font-size:11px;color:#5F6F88;margin-bottom:2px}
+.scr{background:#fff;border-radius:18px;min-height:372px;padding:24px;position:relative;overflow:hidden}
+.scr .hd{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.scr h3{margin:0;font-size:18px;font-weight:600}
+.scr .hd small{color:var(--mute);font-size:13px}
+.pill{font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;background:#F2F2F4;white-space:nowrap}
+.view{display:none}.view.on{display:block}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid #F0F0F2;font-size:14px;opacity:0;transform:translateY(6px);animation:in .45s ease forwards;animation-delay:calc(var(--i)*380ms)}
+@keyframes in{to{opacity:1;transform:none}}
+.row .v{color:var(--mute);text-align:right;display:flex;gap:8px;align-items:center}
+.doc{display:flex;gap:10px;align-items:center}
+.doc i{width:26px;height:32px;border-radius:5px;background:#F2F2F4;position:relative;flex:none}
+.doc i::after{content:"";position:absolute;left:6px;right:6px;top:9px;height:12px;background:repeating-linear-gradient(#C9CDD4 0 2px,transparent 2px 5px)}
+.tag{font-size:12px;padding:3px 8px;border-radius:6px;background:var(--sand);color:var(--ink)}
+.chk{width:18px;height:18px;border-radius:50%;background:var(--ok);display:inline-grid;place-items:center;flex:none}
+.meter{display:grid;gap:14px;margin-top:4px}
+.mt{opacity:0;animation:in .45s ease forwards;animation-delay:calc(var(--i)*380ms)}
+.mt .l{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.mt .l span:last-child{font-variant-numeric:tabular-nums;color:var(--mute)}
+.mt .tr{height:8px;border-radius:4px;background:#F0F0F2;overflow:hidden}
+.mt .tr i{display:block;height:100%;width:0;border-radius:4px;background:var(--night);animation:grow 1.1s cubic-bezier(.2,.7,.2,1) forwards;animation-delay:calc(var(--i)*380ms + 200ms)}
+@keyframes grow{to{width:var(--w)}}
+.verdict{margin-top:18px;display:flex;justify-content:space-between;align-items:center;background:var(--sand);border-radius:12px;padding:14px 16px;font-size:14px;opacity:0;animation:in .45s ease forwards;animation-delay:1.6s}
+.ask{margin-top:14px;border:1.5px solid var(--org);border-radius:14px;padding:16px;opacity:0;animation:in .45s ease forwards,glow 1.8s ease-in-out 2s infinite;animation-delay:1.3s,2s}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,107,26,.14)}}
+.ask small{color:var(--org);font-weight:600;font-size:12px}
+.ask p{margin:4px 0 12px;font-size:14px}
+.ask .b{display:flex;gap:8px}
+.ask .b span{font-size:13px;font-weight:500;padding:8px 14px;border-radius:999px;background:var(--night);color:#fff}
+.ask .b span+span{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.ask .b span.press{animation:press .5s ease 3.6s forwards}
+@keyframes press{50%{transform:scale(.94)}100%{background:var(--ok)}}
+.done{position:absolute;inset:auto 24px 24px 24px;background:var(--night);color:#fff;border-radius:14px;padding:14px 16px;display:flex;gap:12px;align-items:center;font-size:14px;opacity:0;transform:translateY(10px);animation:in .5s ease 4.1s forwards}
+.done small{color:#8C9AB0;display:block}
+.note{font-size:13px;color:var(--mute);margin:12px 4px 0}
+/* bands */
+.band{padding-block:112px}
+.night{background:var(--night);color:#fff}
+.sand{background:var(--sand)}
+.h h2{font-size:clamp(34px,4.2vw,58px);line-height:1.05;letter-spacing:-.03em;font-weight:500;margin:0 0 16px;max-width:15em}
+.sub{font-size:19px;color:var(--mute);margin:0 0 56px;max-width:34em}
+.night .sub{color:#9AA8BD}
+.eb{font-size:14px;font-weight:500;color:var(--red);margin:0 0 16px;display:flex;gap:10px;align-items:center}
+.eb::before{content:"";width:22px;height:2px;background:var(--red)}
+.night .eb{color:#FF8A90}.night .eb::before{background:#FF8A90}
+/* flow with drawing line */
+.flow{position:relative}
+.flow svg.ln{position:absolute;left:0;right:0;top:28px;width:100%;height:60px;overflow:visible}
+.flow .path{fill:none;stroke:#3A4C68;stroke-width:2;stroke-dasharray:6 8}
+.flow .path2{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 3.2s ease forwards .3s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flow .dot{fill:var(--red)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;position:relative}
+.st{padding-top:4px}
+.st .n{width:56px;height:56px;border-radius:50%;background:var(--night2);border:1px solid #33445E;display:grid;place-items:center;font-weight:500;margin-bottom:24px;position:relative;z-index:1;transition:.25s}
+.st:hover .n{background:#fff;color:var(--night);transform:scale(1.06)}
+.st.hum .n{border-color:var(--red)}
+.st h3{margin:0 0 8px;font-size:22px;font-weight:500}
+.st p{margin:0;color:#9AA8BD;font-size:15px}
+.st em{display:inline-block;margin-top:14px;font-style:normal;font-size:12px;font-weight:500;padding:4px 10px;border-radius:999px;background:#22324B;color:#C9D2E0}
+.st.hum em{background:rgba(215,38,46,.18);color:#FF9AA0}
+/* cards */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{border:1px solid var(--line);border-radius:22px;padding:36px;display:flex;flex-direction:column;gap:14px;background:#fff;position:relative;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:0 24px 50px -30px rgba(15,27,45,.35)}
+.card .n{font-size:14px;color:var(--mute)}
+.card h3{margin:0;font-size:28px;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+.card p{margin:0;color:var(--mute)}
+.card .go{margin-top:auto;padding-top:22px;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:500}
+.card .go b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--sand);transition:.25s;font-weight:500}
+.card:hover .go b{background:var(--night);color:#fff;transform:rotate(-45deg)}
+.card svg.cl{position:absolute;right:-20px;top:-20px;width:180px;height:180px;opacity:.9}
+.card svg.cl path{fill:none;stroke:var(--sand2);stroke-width:1.5;stroke-dasharray:500;stroke-dashoffset:500;transition:stroke-dashoffset 1.2s ease}
+.card:hover svg.cl path{stroke-dashoffset:0;stroke:var(--red)}
+.sand .card{border-color:var(--sand2)}
+.st2{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.st2::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--org)}
+/* praktijk */
+.quote{display:grid;grid-template-columns:1.3fr 1fr;gap:56px;align-items:end}
+.h blockquote{margin:0;font-size:clamp(28px,3.2vw,44px);line-height:1.18;letter-spacing:-.025em;font-weight:500}
+.who{margin-top:28px;color:#9AA8BD;font-size:15px}.who b{color:#fff;font-weight:500;display:block;font-size:17px}
+.case{background:var(--night2);border:1px solid #2C3B53;border-radius:22px;padding:32px}
+.case h3{margin:0 0 4px;font-size:22px;font-weight:600}
+.case .lic{font-size:13px;color:#9AA8BD;margin:0 0 16px}
+.case p{margin:0;color:#C9D2E0;font-size:15px}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);margin-top:72px;border-top:1px solid #2C3B53}
+.f{padding:28px 24px 0 0}
+.f+.f{padding-left:24px;border-left:1px solid #2C3B53}
+.f strong{display:block;font-size:30px;font-weight:500;letter-spacing:-.02em}
+.f p{margin:4px 0 0;color:#9AA8BD;font-size:14px}
+/* security list */
+.sec2{display:grid;grid-template-columns:1fr 2fr;gap:56px}
+.list{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.list div{padding:22px 24px 22px 0;border-bottom:1px solid var(--line)}
+.list strong{display:block;font-weight:500;font-size:18px}
+.list span{color:var(--mute);font-size:15px}
+.end{background:var(--red);color:#fff;position:relative;overflow:hidden}
+.end .w{padding-block:104px;display:flex;justify-content:space-between;align-items:flex-end;gap:40px;flex-wrap:wrap;position:relative}
+.end h2{color:#fff}
+.end p{margin:0;font-size:19px;color:#FFE1E3;max-width:30em}
+.end .btn.p{background:#fff;color:var(--ink)}
+.end .btn.s{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6);color:#fff}
+.end svg{position:absolute;inset:0;width:100%;height:100%}
+.end svg path{fill:none;stroke:rgba(255,255,255,.18);stroke-width:1.5}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.row,.mt,.verdict,.ask,.done{opacity:1;transform:none}.mt .tr i{width:var(--w)}.flow .path2{stroke-dashoffset:0}}
+@media (max-width:960px){
+nav,.hr .lang,.hr .btn{display:none}
+.hero .w{grid-template-columns:1fr;gap:40px;padding-block:48px 64px}
+.band{padding-block:72px}
+.steps,.g2,.g3,.quote,.sec2,.list{grid-template-columns:1fr}
+.flow svg.ln{display:none}
+.steps{gap:0;border-left:2px dashed #3A4C68;margin-left:27px;padding-left:0}
+.st{display:grid;grid-template-columns:56px 1fr;gap:16px;margin-left:-29px;padding-bottom:28px}
+.st .n{margin:0}
+.facts{grid-template-columns:1fr 1fr}
+.f,.f+.f{padding:22px 12px 22px 0;border-left:0}
+.f:nth-child(even){padding-left:16px;border-left:1px solid #2C3B53}
+.f:nth-child(-n+2){border-bottom:1px solid #2C3B53}
+.card{padding:28px}
+.sub{margin-bottom:36px}
+}
+@media (max-width:440px){
+.tabs{grid-template-columns:repeat(4,1fr);gap:4px}.tab{font-size:11px;padding:4px 2px}.tab small{display:none}.tab .lg{display:none}.tab .sh{display:inline}
+.scr{padding:18px;min-height:400px}
+.cta .btn{flex:1;justify-content:center}
+.f strong{font-size:22px}
+}
+
+html{scroll-padding-top:100px}
+@media (max-width:960px){.hero .deco{display:none}}
+</style>
+</head>
+<body>
+<div class="rf-page h">
+<div class="rf rf-ann"><i>●</i><b>The AMLR applies from 10 July 2027.</b> Know where you stand in two days. <a href="/en/readiness-scan/">Readiness scan →</a></div>
+<header class="rf rf-hd"><div class="rf-w">
+<a class="logo" href="/en/" aria-label="RyskFlow"><img src="/assets/logo_zwart.png" alt="RyskFlow"></a>
+<nav class="rf-nav" aria-label="Main menu"><div class="rf-ni"><button type="button" aria-expanded="false">Software <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="rf-mega"><a class="rf-mi" href="/en/desk/"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 15l4-5 3 3 6-8" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>RyskFlow Desk</strong><small>From Quickscan to approval, for lenders and intermediaries.</small></span></a><a class="rf-mi" href="/en/amlr/"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="7" r="3.2" fill="none" stroke="#1D1D1F" stroke-width="1.8"/><path d="M4 17c1-3.5 3.3-5 6-5s5 1.5 6 5" fill="none" stroke="#1D1D1F" stroke-width="1.8"/></svg></span><span><strong>RyskFlow AMLR</strong><small>Due diligence from identification to periodic review.</small></span></a><a class="rf-mi" href="/en/#software"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="12" height="14" rx="2" fill="none" stroke="#1D1D1F" stroke-width="1.8"/><path d="M7 8h6M7 11h6M7 14h3" stroke="#1D1D1F" stroke-width="1.6"/></svg></span><span><strong>One file</strong><small>Credit and due diligence with one decision route.</small></span></a><a class="rf-mi" href="/en/#security"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l6 3v5c0 4-2.6 6.6-6 8-3.4-1.4-6-4-6-8V5z" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span><strong>Security and hosting</strong><small>Four eyes, audit trail and your own environment.</small></span></a><div class="foot"><span>See it in thirty minutes, with a file from your own practice.</span><a href="/en/contact/">Book a call →</a></div></div></div><div class="rf-ni"><button type="button" aria-expanded="false">Who it’s for <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="rf-mega"><a class="rf-mi" href="/en/desk/"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8l7-4 7 4M5 9v6M10 9v6M15 9v6M3 17h14" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>Lenders</strong><small>Close your deal faster, with the Quickscan up front.</small></span></a><a class="rf-mi" href="/en/amlr/"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="5" cy="5" r="2" fill="none" stroke="#1D1D1F" stroke-width="1.8"/><circle cx="15" cy="15" r="2" fill="none" stroke="#1D1D1F" stroke-width="1.8"/><path d="M5 7c0 6 10 2 10 6" fill="none" stroke="#1D1D1F" stroke-width="1.8"/></svg></span><span><strong>Crowdfunding</strong><small>Credit and investors in one file.</small></span></a><a class="rf-mi" href="/en/amlr/"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4h8l3 4-7 9-7-9z M3 8h14" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span><strong>Wealth management and trust</strong><small>Source of wealth substantiated, documents attached.</small></span></a><a class="rf-mi" href="/en/accountants/"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="12" height="14" rx="2" fill="none" stroke="#1D1D1F" stroke-width="1.8"/><path d="M7 7h6M7 11h1M10 11h1M13 11h0M7 14h1M10 14h1" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><strong>Accounting firms</strong><small>Training, a specialist and the Quickscan for your clients.</small></span></a></div></div><div class="rf-ni"><button type="button" aria-expanded="false">Academy and services <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button><div class="rf-mega"><a class="rf-mi" href="/en/readiness-scan/"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7V4h3M13 4h3v3M16 13v3h-3M7 16H4v-3" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/><path d="M7 10h6" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round"/></svg></span><span><strong>AMLR readiness scan</strong><small>Know where you stand in two days.</small></span></a><a class="rf-mi" href="/en/academy/"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M2 8l8-4 8 4-8 4z M5 10v4c2 2 8 2 10 0v-4" fill="none" stroke="#1D1D1F" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span><strong>RF Academy</strong><small>Training and executive briefings.</small></span></a><a class="rf-mi" href="/en/academy/#diensten"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 11l3-3 3 2 3-4 3 3M4 15h12" fill="none" stroke="#1D1D1F" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>RF Compliance Services</strong><small>A specialist when you need one.</small></span></a><a class="rf-mi" href="/en/insights/"><span class="ic"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h5a2 2 0 012 2v11a2 2 0 00-2-2H4zM16 4h-3a2 2 0 00-2 2" fill="none" stroke="#1D1D1F" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span><strong>Insights</strong><small>Articles on the AMLR and credit.</small></span></a></div></div><div class="rf-ni"><a href="/en/news/">News</a></div><div class="rf-ni"><a href="/en/about/">About</a></div></nav>
+<div class="rf-hr"><span class="rf-lang"><a href="/nl/" hreflang="nl">NL</a> / <b>EN</b></span><a class="rf-btn" href="/en/contact/">Book a call</a><button class="rf-burger" type="button" aria-label="Menu" aria-expanded="false"><i></i><i></i></button></div>
+</div><div class="rf-mob"><details><summary>Software</summary><a href="/en/desk/">RyskFlow Desk</a><a href="/en/amlr/">RyskFlow AMLR</a><a href="/en/#software">One file</a><a href="/en/#security">Security and hosting</a></details><details><summary>Who it’s for</summary><a href="/en/desk/">Lenders</a><a href="/en/amlr/">Crowdfunding</a><a href="/en/amlr/">Wealth management and trust</a><a href="/en/accountants/">Accounting firms</a></details><details><summary>Academy and services</summary><a href="/en/readiness-scan/">AMLR readiness scan</a><a href="/en/academy/">RF Academy</a><a href="/en/academy/#diensten">RF Compliance Services</a><a href="/en/insights/">Insights</a></details><a class="l" href="/en/news/">News</a><a class="l" href="/en/about/">About</a><a class="rf-btn" href="/en/contact/">Book a call</a><span class="rf-lang"><a href="/nl/" hreflang="nl">NL</a> / <b>EN</b></span></div></header>
+<section class="hero">
+<svg class="deco" viewBox="0 0 1440 760" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 640 C 300 560, 520 720, 760 600 S 1200 380, 1460 470" fill="none" stroke="#F2ECE3" stroke-width="80" stroke-linecap="round"/></svg>
+<div class="w">
+<div>
+<p class="k"><b>New</b>Credit and due diligence in one file</p>
+<h1>Close deals faster. <span>Know who you are dealing with.</span></h1>
+<p class="lead">From application to decision in one flow. AI does the groundwork, you make the decision and every step is recorded.</p>
+<div class="cta"><a class="btn p" href="/en/contact/">Book a call <i>→</i></a><a class="btn s" href="#wie">View by sector</a></div>
+<p class="proof"><b></b>In daily use at one of the largest crowdfunding platforms in the Netherlands</p>
+</div>
+<div>
+<div class="panel" aria-label="Example of a file moving through four steps">
+<div class="tabs" id="tabs"></div>
+<div class="scr">
+<div class="hd"><div><h3>Verhoef Bakery Ltd</h3><small>Working capital · € 350,000 · 48 months</small></div><span class="pill" id="pill">Aanvraag</span></div>
+<div id="views"></div>
+</div>
+</div>
+<p class="note">Example with fictitious data.</p>
+</div>
+</div></section>
+
+<section class="band night"><div class="w">
+<p class="eb">How it works</p>
+<h2>From application to decision. One line, no loose ends.</h2>
+<p class="sub">AI does the groundwork. Purchased checks land in the same file. People decide, with four eyes.</p>
+<div class="flow">
+<svg class="ln" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
+<path class="path" d="M30 2 C 150 2, 160 40, 280 30 S 440 2, 530 18 S 700 50, 780 20 S 920 2, 990 10"/>
+<path class="path2" id="p2" d="M30 2 C 150 2, 160 40, 280 30 S 440 2, 530 18 S 700 50, 780 20 S 920 2, 990 10"/>
+<circle class="dot" r="6"><animateMotion dur="6s" repeatCount="indefinite" path="M30 2 C 150 2, 160 40, 280 30 S 440 2, 530 18 S 700 50, 780 20 S 920 2, 990 10"/></circle>
+</svg>
+<div class="steps">
+<div class="st"><span class="n">01</span><div><h3>Application</h3><p>Documents read and labelled, with source and page.</p><em>AI</em></div></div>
+<div class="st"><span class="n">02</span><div><h3>Quickscan</h3><p>Know within minutes whether the deal stands a chance.</p><em>AI and your policy</em></div></div>
+<div class="st"><span class="n">03</span><div><h3>Due diligence</h3><p>ID, UBO, sanctions and PEP through the provider you already use.</p><em>Purchased</em></div></div>
+<div class="st hum"><span class="n">04</span><div><h3>Decision</h3><p>Four eyes, rationale and audit trail. Always by a person.</p><em>Your organisation</em></div></div>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="software"><div class="w">
+<p class="eb">Software</p>
+<h2>Two modules. One file.</h2>
+<p class="sub">Switch on what you need. Credit and due diligence share one client view and one decision route.</p>
+<div class="g2">
+<a class="card" href="/en/desk/"><svg class="cl" viewBox="0 0 180 180"><path d="M20 160 C 60 60, 120 140, 160 20"/></svg><span class="n">Desk</span><h3>From application to approval</h3><p>Quickscan, credit assessment, four eyes and approval in one flow. Your file goes to the lender complete, first time.</p><div class="go"><span class="st2">Expected December 2026</span><b>→</b></div></a>
+<a class="card" href="/en/amlr/"><svg class="cl" viewBox="0 0 180 180"><path d="M20 30 C 90 30, 60 150, 160 150"/></svg><span class="n">AMLR</span><h3>From identification to periodic review</h3><p>Due diligence as deep as the risk requires. For credit, crowdfunding, wealth management and trust.</p><div class="go"><span class="st2">Expected January 2027</span><b>→</b></div></a>
+</div>
+</div></section>
+
+<section class="band sand" id="wie"><div class="w">
+<p class="eb">Who it’s for</p>
+<h2>Tailored to your sector.</h2>
+<p class="sub">Lending, asset management and accountancy each ask for something different.</p>
+<div class="g3">
+<a class="card" href="/en/desk/"><svg class="cl" viewBox="0 0 180 180"><path d="M10 120 C 70 40, 110 160, 170 60"/></svg><span class="n">Lender or intermediary</span><h3>Close your deal faster.</h3><p>After the Quickscan you know whether it stands a chance. Credit assessment under your own policy, with four eyes and approval.</p><div class="go"><span>See Desk</span><b>→</b></div></a>
+<a class="card" href="/en/amlr/"><svg class="cl" viewBox="0 0 180 180"><path d="M10 60 C 80 160, 100 20, 170 120"/></svg><span class="n">Wealth or fund manager</span><h3>Newe cliënten snel aan boord.</h3><p>Identity, UBO, sanctions and PEP in one file. Source of wealth substantiated, with the documents attached.</p><div class="go"><span>See AMLR</span><b>→</b></div></a>
+<a class="card" href="/en/accountants/"><svg class="cl" viewBox="0 0 180 180"><path d="M20 20 C 40 120, 140 60, 160 160"/></svg><span class="n">Accounting firm</span><h3>Your team ready for the AMLR.</h3><p>Training through RF Academy, a specialist through RF Compliance Services and the Quickscan for your clients’ financing questions.</p><div class="go"><span>Everything for accountants</span><b>→</b></div></a>
+</div>
+</div></section>
+
+<section class="band night"><div class="w">
+<p class="eb">From practice</p>
+<div class="quote">
+<div><blockquote>“Speed without substance is gambling. Substance without speed costs you the deal. RyskFlow gives you both.”</blockquote><div class="who"><b>Rick Grooten</b>Founder</div></div>
+<div class="case"><h3>Geldvoorelkaar.nl</h3><p class="lic">Licensed under the ECSP · in daily use</p><p>From manual processes to an automated credit workflow: from Quickscan through analysis and four eyes to approval. Every decision is recorded in the audit trail.</p></div>
+</div>
+<div class="facts">
+<div class="f"><strong>Four eyes</strong><p>Authority by role and amount</p></div>
+<div class="f"><strong>Audit trail</strong><p>Every step with name and time</p></div>
+<div class="f"><strong>Own environment</strong><p>Per client, by a specialist partner</p></div>
+<div class="f"><strong>10 July 2027</strong><p>Ready for the AMLR</p></div>
+</div>
+</div></section>
+
+<section class="band" id="diensten"><div class="w">
+<p class="eb">Academy and services</p>
+<h2>Knowledge and people too.</h2>
+<p class="sub">Beyond the software, RyskFlow Services supports your team.</p>
+<div class="g3">
+<a class="card" href="/en/readiness-scan/"><svg class="cl" viewBox="0 0 180 180"><path d="M10 150 C 60 90, 120 120, 170 30"/></svg><span class="n">Fixed price</span><h3>AMLR readiness scan</h3><p>Know where you stand in two days, with a management report and a plan of action.</p><div class="go"><span>See the scan</span><b>→</b></div></a>
+<a class="card" href="/en/academy/"><svg class="cl" viewBox="0 0 180 180"><path d="M10 40 C 90 20, 70 170, 170 140"/></svg><span class="n">RF Academy</span><h3>Training and briefings</h3><p>For your team and your board, with RyskFlow as a practical example. In-company on request.</p><div class="go"><span>View the training</span><b>→</b></div></a>
+<a class="card" href="/en/academy/#diensten"><svg class="cl" viewBox="0 0 180 180"><path d="M30 10 C 10 110, 150 80, 150 170"/></svg><span class="n">RF Compliance Services</span><h3>A specialist on hand</h3><p>An external compliance officer or MLRO, a gap analysis or help with your policies.</p><div class="go"><span>Request a call</span><b>→</b></div></a>
+</div>
+</div></section>
+
+<section class="band sand" id="security" style="padding-block:88px"><div class="w sec2">
+<div><p class="eb">Security</p><h2 style="font-size:clamp(30px,3.2cqw,44px)">Security and hosting</h2><p class="sub" style="margin:0">What you should expect from a system for credit and client files.</p></div>
+<div class="list" style="border-color:var(--sand2)">
+<div style="border-color:var(--sand2)"><strong>Four eyes</strong><span>Nobody approves their own work.</span></div>
+<div style="border-color:var(--sand2)"><strong>Audit trail</strong><span>Every decision with name and time.</span></div>
+<div style="border-color:var(--sand2)"><strong>Hosting</strong><span>A separate environment per client.</span></div>
+<div style="border-color:var(--sand2)"><strong>Pentest and contracts</strong><span>Pentest before go-live, data processing agreement and SLA as standard.</span></div>
+</div>
+</div></section>
+
+<section class="end">
+<svg viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path d="M0 320 C 300 220, 500 380, 800 260 S 1200 120, 1440 200"/><path d="M0 360 C 320 260, 540 400, 840 300 S 1220 160, 1440 250"/></svg>
+<div class="w">
+<div><h2>See it in thirty minutes.</h2><p>With a sample file from your own practice. You share no client data.</p></div>
+<div class="cta"><a class="btn p" href="/en/contact/">Book a call <i>→</i></a><a class="btn s" href="/en/readiness-scan/">Readiness scan</a></div>
+</div></section>
+<footer class="rf rf-ft"><div class="rf-w"><div><img src="/assets/logo_wit.png" alt="RyskFlow"><span>Credit and due diligence in one file.</span></div><div><h4>Software</h4><a href="/en/desk/">Desk</a><a href="/en/amlr/">AMLR</a><a href="/en/#security">Security</a></div><div><h4>Services</h4><a href="/en/readiness-scan/">Readiness scan</a><a href="/en/academy/">RF Academy</a><a href="/en/accountants/">For accountants</a></div><div><h4>RyskFlow</h4><a href="/en/about/">About</a><a href="/en/insights/">Insights</a><a href="/en/news/">News</a><a href="/en/contact/">Contact</a></div><div class="legal"><span>© 2026 · Software: RyskFlow B.V., Chamber of Commerce 42220516 · Academy and services: RyskFlow Services B.V., Chamber of Commerce 42220511</span><span>No cookies, no tracking.<a href="/en/privacy/">Privacy</a><a href="/nl/">Nederlands</a></span></div></div></footer>
+</div>
+<script src="/assets/rf.js"></script>
+<script>
+{
+const ok='<span class="chk"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.8"/></svg></span>';
+const S=[
+{t:'Application',s:'Apply',d:4200,h:`${[['Annual accounts 2025','Financials'],['Credit proposal','Application'],['Company register extract','Company'],['UBO register','Owners']].map((r,i)=>`<div class="row" style="--i:${i}"><span class="doc"><i></i>${r[0]}</span><span class="v"><span class="tag">${r[1]}</span>${ok}</span></div>`).join('')}<div class="verdict" style="animation-delay:1.8s"><span>4 documents read, with source and page</span><b>AI</b></div>`},
+{t:'Quickscan',s:'Scan',d:4200,h:`<div class="meter">${[['Repayment capacity','41 / 60','68%'],['Collateral coverage ratio','1.4','74%'],['Policy knock-outs','none','100%']].map((r,i)=>`<div class="mt" style="--i:${i}"><div class="l"><span>${r[0]}</span><span>${r[1]}</span></div><div class="tr"><i style="--w:${r[2]}"></i></div></div>`).join('')}</div><div class="verdict"><span>Quickscan: promising</span><span class="pill" style="background:#fff">On to analysis</span></div>`},
+{t:'Due diligence',s:'Checks',d:4200,h:`${[['Director identity','verified'],['UBO structure','2 UBOs · 60% / 40%'],['Sanctions and PEP','no hit · via partner'],['Source of funds','substantiated']].map((r,i)=>`<div class="row" style="--i:${i}"><span>${r[0]}</span><span class="v">${r[1]} ${ok}</span></div>`).join('')}<div class="verdict" style="animation-delay:1.8s"><span>Proposed risk class</span><b>Medium</b></div>`},
+{t:'Decision',s:'Decide',d:5600,h:`<div class="row" style="--i:0"><span>Analysis</span><span class="v">J. Bakker · approved ${ok}</span></div><div class="row" style="--i:1"><span>Second review</span><span class="v">S. de Wit · approved ${ok}</span></div><div class="ask"><small>Needs your decision</small><p>Approve € 350,000 with an additional guarantee?</p><div class="b"><span class="press">Approve</span><span>Back to analyst</span></div></div><div class="done"><span class="chk" style="width:26px;height:26px">${'<svg width="12" height="12" viewBox="0 0 10 10"><path d="M2 5.2l2 2 4-4.4" fill="none" stroke="#fff" stroke-width="1.8"/></svg>'}</span><span>Approved by M. Jansen<small>Recorded in the audit trail · 14:32</small></span></div>`}
+];
+const tabs=document.getElementById('tabs'),views=document.getElementById('views'),pill=document.getElementById('pill');
+tabs.innerHTML=S.map((s,i)=>`<button class="tab" style="--d:${s.d}ms"><span class="pb"><i></i></span><small>0${i+1}</small><span class="lg">${s.t}</span><span class="sh">${s.s}</span></button>`).join('');
+const tb=[...tabs.children];let cur=0,timer=null;
+const show=i=>{cur=i;tb.forEach((b,j)=>{b.classList.toggle('past',j<i);b.classList.remove('on')});void tabs.offsetWidth;tb[i].classList.add('on');views.innerHTML=`<div class="view on">${S[i].h}</div>`;pill.textContent=S[i].t;clearTimeout(timer);timer=setTimeout(()=>show((i+1)%S.length),S[i].d+(i===3?1200:600))};
+tb.forEach((b,i)=>b.onclick=()=>show(i));
+show(0);
+}
+</script>
+</body>
+</html>
